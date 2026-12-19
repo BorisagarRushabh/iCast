@@ -1,5 +1,3 @@
-<p align="center"><img src="assets/icast.png" width="128" alt="iCast icon"></p>
-
 <h1 align="center">iCast</h1>
 
 <p align="center">Mirror and control an iPhone or iPad from your computer over USB.<br>
