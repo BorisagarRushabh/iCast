@@ -146,16 +146,6 @@ To pass options to the one-line installer:
 # macOS / Linux
 curl -fsSL https://raw.githubusercontent.com/BorisagarRushabh/iCast/main/install.sh | bash -s -- --stock
 ```
-
-Where things go:
-
-| | Windows | macOS | Linux |
-|---|---|---|---|
-| iCast | `%LOCALAPPDATA%\iCast` | `~/Library/Application Support/iCast` | `~/.local/share/icast` |
-| Apple USB support | Apple Devices app (Microsoft Store), if missing | built in | `usbmuxd` package |
-| Launcher | Start menu shortcut | `~/Applications/iCast.app` | application menu entry |
-| Command | `icast-cli` | `icast` (in `~/.local/bin`) | `icast` (in `~/.local/bin`) |
-
 ### Check a download yourself
 
 Each release has a `SHA256SUMS.txt` file. The installers check it automatically; to check
