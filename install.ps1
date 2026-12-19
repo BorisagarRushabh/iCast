@@ -101,7 +101,10 @@ try {
         $zip = Join-Path $tmp $asset
         Note "downloading $base/$asset"
         Invoke-WebRequest -Uri "$base/$asset" -OutFile $zip -UseBasicParsing
-        $sums = (Invoke-WebRequest -Uri "$base/SHA256SUMS.txt" -UseBasicParsing).Content
+        # Saved to a file and read as text: GitHub serves it as binary data.
+        $sumsFile = Join-Path $tmp 'SHA256SUMS.txt'
+        Invoke-WebRequest -Uri "$base/SHA256SUMS.txt" -OutFile $sumsFile -UseBasicParsing
+        $sums = Get-Content -Path $sumsFile -Raw
         $want = ($sums -split "`n" | Where-Object { $_ -match "\s$([regex]::Escape($asset))\s*$" } | ForEach-Object { ($_ -split '\s+')[0] }) | Select-Object -First 1
         $got = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
         if (-not $want -or $got -ne $want.ToLower()) { throw "checksum mismatch for $asset; not installing it" }
