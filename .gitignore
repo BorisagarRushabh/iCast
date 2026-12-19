@@ -1,0 +1,12 @@
+# build outputs
+*.exe
+*.exe~
+/icast
+build/
+dist/
+device/build/
+host/assets/icastd
+host/*.syso
+
+# local test captures (screenshots and recordings of a device screen)
+out/
