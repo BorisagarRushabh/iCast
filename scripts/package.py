@@ -49,5 +49,6 @@ sums = []
 for f in sorted(dist.iterdir()):
     if f.name != "SHA256SUMS.txt":
         sums.append(f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}")
-(dist / "SHA256SUMS.txt").write_text("\n".join(sums) + "\n")
+# Unix line endings on every system, so the macOS / Linux installer can parse it.
+(dist / "SHA256SUMS.txt").write_text("\n".join(sums) + "\n", newline="\n")
 print("dist/SHA256SUMS.txt")
