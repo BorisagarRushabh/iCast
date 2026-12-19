@@ -25,50 +25,232 @@ version, jailbroken or not) and picks the best way to reach it.
 - Record the screen to a file
 - On a jailbroken device nothing is installed: no tweak, no package, no respring
 
-## Install
+## Quick start
 
-One command installs iCast and everything it needs.
+1. Install iCast with the one-line command for your system (below).
+2. Plug your iPhone or iPad into the computer with a USB cable, unlock it, and tap
+   **Trust** when it asks.
+3. Open **iCast** (Start menu, Applications folder, or application menu), or run `icast`
+   in a terminal (`icast-cli` on Windows).
 
-**Windows** (PowerShell):
+A window opens showing the device's screen. Click, drag and type to use it.
+
+## Download and install
+
+The installers set up everything iCast needs: iCast itself, the viewer runtime that draws
+the window (downloaded from its official release and checked against a pinned SHA-256),
+Apple's USB device support if it is missing, a launcher, and the terminal command.
+Nothing else needs to be installed by hand.
+
+### Windows 10 and 11
+
+**Option A: one command.** Open **PowerShell** (press Start, type `PowerShell`, press
+Enter) and run:
 
 ```powershell
 irm https://raw.githubusercontent.com/BorisagarRushabh/iCast/main/install.ps1 | iex
 ```
 
-**macOS and Linux**:
+**Option B: download the zip.**
+
+1. Download `iCast-windows-x64.zip` from the
+   [latest release](https://github.com/BorisagarRushabh/iCast/releases/latest).
+2. Right-click the zip, choose **Extract All**, and open the extracted folder.
+3. In that folder, click the address bar, type `powershell` and press Enter.
+4. Run:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File install.ps1
+   ```
+
+When it finishes, iCast is in the Start menu. To pin it, open Start, type **iCast**,
+right-click it and choose **Pin to Start** or **Pin to taskbar**. In a new terminal, the
+command is `icast-cli`.
+
+If Windows shows "Windows protected your PC" the first time, click **More info**, then
+**Run anyway**. iCast is not code-signed.
+
+### macOS
+
+Open **Terminal** (Applications > Utilities) and run:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/BorisagarRushabh/iCast/main/install.sh | bash
 ```
 
-Or download the archive for your system from
-[Releases](https://github.com/BorisagarRushabh/iCast/releases), extract it and run the installer
-inside (`install.ps1` on Windows, `./install.sh` elsewhere).
+Or download `iCast-macos-arm64.tar.gz` (Apple Silicon: M1 and later) or
+`iCast-macos-x64.tar.gz` (Intel) from the
+[latest release](https://github.com/BorisagarRushabh/iCast/releases/latest), then:
 
-The installer sets up:
+```sh
+tar xzf iCast-macos-*.tar.gz
+cd iCast-macos-*
+./install.sh
+```
+
+iCast then appears as **iCast** in `~/Applications`, and `icast` works in the terminal.
+If `icast` is not found, add `~/.local/bin` to your PATH:
+
+```sh
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
+```
+
+### Linux
+
+Open a terminal and run:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/BorisagarRushabh/iCast/main/install.sh | bash
+```
+
+Or download `iCast-linux-x64.tar.gz` (most PCs) or `iCast-linux-arm64.tar.gz` (ARM, such
+as a Raspberry Pi) from the
+[latest release](https://github.com/BorisagarRushabh/iCast/releases/latest), then:
+
+```sh
+tar xzf iCast-linux-*.tar.gz
+cd iCast-linux-*
+./install.sh
+```
+
+The installer asks for your password (`sudo`) only to install the `usbmuxd` system
+package, which Linux needs to talk to Apple devices. It supports apt, dnf, pacman and
+zypper. Make sure the service is running:
+
+```sh
+sudo systemctl enable --now usbmuxd
+```
+
+iCast then appears in your application menu, and `icast` works in the terminal (add
+`~/.local/bin` to your PATH if it is not found).
+
+### Installer options
+
+| Windows | macOS / Linux | Effect |
+|---|---|---|
+| `-Stock` | `--stock` | Also install what non-jailbroken devices need (see [Set up your device](#set-up-your-device)) |
+| `-Dest <folder>` | `--dest <folder>` | Install somewhere other than the default |
+| `-NoShortcut` | | Skip the Start menu shortcut |
+| `-NoPath` | `--bin <folder>` | Skip adding the command to PATH / choose where the `icast` command goes |
+| | `--no-system-packages` | Never call the package manager |
+| `-Uninstall` | `--uninstall` | Remove iCast |
+
+To pass options to the one-line installer:
+
+```powershell
+# Windows
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/BorisagarRushabh/iCast/main/install.ps1))) -Stock
+```
+
+```sh
+# macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/BorisagarRushabh/iCast/main/install.sh | bash -s -- --stock
+```
+
+Where things go:
 
 | | Windows | macOS | Linux |
 |---|---|---|---|
 | iCast | `%LOCALAPPDATA%\iCast` | `~/Library/Application Support/iCast` | `~/.local/share/icast` |
-| Viewer runtime (downloaded, checksum-verified) | yes | yes | yes |
-| Apple USB device support | Apple Devices app, if missing | built in | `usbmuxd` package (asks for sudo) |
+| Apple USB support | Apple Devices app (Microsoft Store), if missing | built in | `usbmuxd` package |
 | Launcher | Start menu shortcut | `~/Applications/iCast.app` | application menu entry |
-| Command | `icast-cli` on PATH | `icast` in `~/.local/bin` | `icast` in `~/.local/bin` |
+| Command | `icast-cli` | `icast` (in `~/.local/bin`) | `icast` (in `~/.local/bin`) |
 
-Add `-Stock` (Windows) or `--stock` (macOS, Linux) to also install what non-jailbroken
-devices need. Run the installer again with `-Uninstall` / `--uninstall` to remove iCast.
+### Check a download yourself
+
+Each release has a `SHA256SUMS.txt` file. The installers check it automatically; to check
+by hand:
+
+```powershell
+# Windows
+Get-FileHash iCast-windows-x64.zip -Algorithm SHA256
+```
+
+```sh
+# macOS / Linux
+shasum -a 256 iCast-*.tar.gz
+```
+
+and compare with the matching line in `SHA256SUMS.txt`.
+
+### Update and uninstall
+
+- **Update:** run the install command again. It replaces iCast and keeps your settings.
+- **Uninstall:** run the installer with `-Uninstall` (Windows) or `--uninstall`
+  (macOS, Linux). Apple's device support, Python and ffmpeg are left in place.
+
+## Set up your device
+
+iCast picks one of three modes for each device automatically (details under
+[Device support](#device-support)).
+
+### Jailbroken iPhone or iPad (iOS 14 and later)
+
+1. Install an SSH server from your jailbreak's package manager (OpenSSH, or Dropbear if
+   your jailbreak ships it). Many jailbreaks include one already.
+2. **Change the root password.** On the device, open a terminal app and run `passwd`.
+   Leaving the default password `alpine` lets anyone on the same network log in as root.
+3. Tell iCast the password, or use an SSH key (better):
+
+   ```powershell
+   # Windows: remembered for new terminals
+   setx ICAST_SSH_PASSWORD "your-password"
+   ```
+
+   ```sh
+   # macOS / Linux: add to ~/.zshrc or ~/.bashrc
+   export ICAST_SSH_PASSWORD='your-password'
+   ```
+
+   To use a key instead, create one with `ssh-keygen -t ed25519` if you have none, then
+   copy your public key to the device once (this uses the password one last time):
+
+   ```sh
+   # icast-cli on Windows
+   icast probe sh "mkdir -p ~/.ssh && chmod 700 ~/.ssh && echo '$(cat ~/.ssh/id_ed25519.pub)' >> ~/.ssh/authorized_keys"
+   ```
+
+   iCast tries `~/.ssh/id_ed25519`, `id_rsa` and `id_ecdsa` automatically.
+
+Nothing is installed on the device. iCast copies a small server to a private temporary
+folder for each session and removes it afterwards.
+
+### Stock iPhone or iPad on iOS / iPadOS 27 and later
+
+1. Install with the stock option (`-Stock` on Windows, `--stock` on macOS and Linux).
+   This adds Python 3.13 and the helper iCast uses for these devices.
+2. Turn on **Developer Mode** on the device: **Settings > Privacy & Security > Developer
+   Mode**, switch it on, and let the device restart. Confirm when it asks after the
+   restart.
+3. Close any app that is using the camera or microphone; the device will not share its
+   screen while one is.
+
+### Stock iPhone or iPad on iOS 26 and earlier
+
+These versions only allow input through a signed UI-automation helper app running on the
+device. Build and sign that helper with your Apple ID (a free account works, but its
+signature expires after 7 days), install it on the device, start it, and install iCast
+with the stock option for ffmpeg. This is the slowest mode; see
+[Device support](#device-support).
 
 ## Use
 
-Plug the device in, unlock it and tap **Trust**. Then start **iCast** from the Start menu,
-Applications folder or application menu, or from a terminal:
+Start **iCast** from the Start menu, Applications folder or application menu. From a
+terminal (`icast-cli` on Windows, `icast` elsewhere):
 
 ```
-icast                         open the mirror window          (icast-cli on Windows)
-icast devices                 list connected devices and how iCast will reach each one
-icast --max-size 1200         limit the video size
-icast --record screen.mp4     record while mirroring
-icast --help                  all options
+icast                          open the mirror window
+icast devices                  list connected devices and how iCast will reach each one
+icast -s <udid>                pick a device when several are connected
+icast --max-size 1200          limit the video size (faster on slow computers)
+icast --max-fps 30             limit the frame rate
+icast --record screen.mp4      record while mirroring (.mp4 or .mkv)
+icast --no-window --record screen.mkv --time-limit 30   record 30 s without a window
+icast --always-on-top          keep the window above others
+icast -f                       start full screen
+icast -n                       view only, no control
+icast --no-clipboard-autosync  do not share the clipboard
+icast --help                   all options
 ```
 
 ### Controls
@@ -89,10 +271,26 @@ icast --help                  all options
 | `MOD+n` / `MOD+n+n` | Notification Centre / Control Centre |
 | `MOD+←` / `MOD+→` | Rotate the window |
 | `MOD+f` | Full screen |
+| `MOD+q` | Quit |
 | Typing | Keyboard input (US layout) |
 | `Ctrl+C` / `Ctrl+V` / `Ctrl+A` | Cmd+C / Cmd+V / Cmd+A |
 
-`MOD` is left Alt or left Super (Windows / Command key).
+`MOD` is left Alt or left Super (the Windows key, or Command on a Mac).
+
+## Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| "no iPhone connected over USB" | Unlock the device, tap **Trust**, try another cable or port. On Linux check `systemctl status usbmuxd`. |
+| "cannot reach the Apple device service" | Windows: rerun the installer (it installs Apple Devices). Linux: `sudo systemctl enable --now usbmuxd`. |
+| "could not open SSH to the phone" | Jailbroken devices: make sure an SSH server is installed and set `ICAST_SSH_PASSWORD` (see [Set up your device](#set-up-your-device)). |
+| "the SSH host key of device ... has changed" | Expected after reinstalling the jailbreak or SSH server: delete that device's line from `known_hosts` in the install folder. Otherwise, do not connect: something is impersonating the device. |
+| "the iCast viewer runtime is not installed" | Run the installer again. |
+| "stock devices on iOS 27+ need the iOS 27 helper" | Run the installer again with `-Stock` / `--stock`. |
+| The window opens and closes at once | Run `icast-cli` (Windows) or `icast` in a terminal to see the message. iCast.exe also writes `%TEMP%\icast.log`; the macOS app writes `$TMPDIR/icast.log`. |
+| The picture is black | Wake and unlock the device. Protected video (streaming apps) is not captured. |
+| Typed characters come out wrong | Typing assumes a US keyboard layout; paste other text with `Ctrl+V`. |
+| An app appears sideways | Rotate the window with `MOD+←` / `MOD+→`. |
 
 ## Device support
 

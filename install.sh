@@ -143,7 +143,6 @@ elif [ -n "$RT_URL" ]; then
   if [ -f "$DEST/icast.png" ]; then
     for png in "$RT"/*.png; do cp -f "$DEST/icast.png" "$png"; done
   fi
-  [ "$PLATFORM" = macos ] && xattr -dr com.apple.quarantine "$RT" 2>/dev/null || true
   printf '%s' "$RT_SHA" > "$RT/.sha256"
 else
   # No prebuilt runtime for this platform (Linux on ARM): use the distribution's package.
@@ -238,6 +237,10 @@ $ICON_KEY
 </dict></plist>
 EOF
 fi
+
+# Files downloaded with a browser carry macOS's quarantine flag, which blocks unsigned
+# programs from starting; the user chose to install them, so clear it.
+[ "$PLATFORM" = macos ] && xattr -dr com.apple.quarantine "$DEST" "$APP" 2>/dev/null || true
 
 case ":$PATH:" in *":$BIN:"*) ;; *) warn "$BIN is not on your PATH; add it to use the icast command" ;; esac
 step "iCast is installed in $DEST"
